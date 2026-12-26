@@ -103,4 +103,15 @@ class HomePageTest extends TestCase
             ->assertOk()
             ->assertSee(route('vendors.apply'), false);
     }
+
+    public function test_footer_links_to_the_vefiri_social_profiles(): void
+    {
+        $response = $this->get(route('home'));
+
+        $response->assertOk();
+        $response->assertSee('https://www.instagram.com/vefiritech/', false);
+        $response->assertSee('https://www.facebook.com/share/19v6QbrRjL/', false);
+        $response->assertSee('https://x.com/vefiritech', false);
+        $response->assertSee('https://youtube.com/@vefiritech?si=6rx6uc7yhAe69LCt', false);
+    }
 }

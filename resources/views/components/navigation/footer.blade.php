@@ -38,9 +38,16 @@
                 </p>
 
                 <div class="mt-4 flex items-center gap-2">
-                    @foreach ([['instagram', 'Instagram'], ['facebook', 'Facebook'], ['x', 'X'], ['youtube', 'YouTube'], ['tiktok', 'TikTok']] as [$icon, $label])
+                    @foreach ([
+                        ['instagram', 'Instagram', 'https://www.instagram.com/vefiritech/'],
+                        ['facebook', 'Facebook', 'https://www.facebook.com/share/19v6QbrRjL/'],
+                        ['x', 'X', 'https://x.com/vefiritech'],
+                        ['youtube', 'YouTube', 'https://youtube.com/@vefiritech?si=6rx6uc7yhAe69LCt'],
+                    ] as [$icon, $label, $href])
                         <a
-                            href="{{ route('home') }}"
+                            href="{{ $href }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
                             aria-label="{{ $label }}"
                             class="flex size-8 items-center justify-center rounded-full bg-surface text-ink-soft transition hover:bg-ink hover:text-white"
                         >
