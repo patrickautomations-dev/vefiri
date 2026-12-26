@@ -31,6 +31,8 @@ class HomePageTest extends TestCase
         $response->assertSee('data-auth-open', false);
         $response->assertSee('favicon.ico', false);
         $response->assertSee('images/vefiri-logo.jpeg', false);
+        $response->assertSee('property="og:image" content="'.asset('images/vefiri-logo.jpeg').'"', false);
+        $response->assertSee('name="twitter:image" content="'.asset('images/vefiri-logo.jpeg').'"', false);
         $response->assertSee('data-load-more', false);
         $response->assertDontSee('.avif', false);
         $response->assertSee('code.jivosite.com/widget/c8ze2HijnI', false);

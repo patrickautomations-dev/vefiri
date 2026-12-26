@@ -16,6 +16,15 @@
     <meta property="og:description" content="@yield('description', 'Sign in or create your Vefiri account.')">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:image" content="{{ asset('images/vefiri-logo.jpeg') }}">
+    <meta property="og:image:width" content="1024">
+    <meta property="og:image:height" content="1024">
+    <meta property="og:image:alt" content="Vefiri logo">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="@yield('title', 'Account | Vefiri')">
+    <meta name="twitter:description" content="@yield('description', 'Sign in or create your Vefiri account.')">
+    <meta name="twitter:image" content="{{ asset('images/vefiri-logo.jpeg') }}">
+    <meta name="twitter:image:alt" content="Vefiri logo">
 
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])

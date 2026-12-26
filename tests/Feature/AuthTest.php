@@ -14,7 +14,8 @@ class AuthTest extends TestCase
     {
         $this->get(route('login'))
             ->assertOk()
-            ->assertSeeText('Welcome back');
+            ->assertSeeText('Welcome back')
+            ->assertSee('property="og:image" content="'.asset('images/vefiri-logo.jpeg').'"', false);
 
         $this->get(route('register'))
             ->assertOk()

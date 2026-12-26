@@ -18,9 +18,15 @@
     <meta property="og:description" content="@yield('description', 'Shop millions of products at affordable prices with nationwide delivery in Nigeria.')">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:image" content="{{ asset('images/vefiri-logo.jpeg') }}">
+    <meta property="og:image:width" content="1024">
+    <meta property="og:image:height" content="1024">
+    <meta property="og:image:alt" content="Vefiri logo">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="@yield('title', 'Vefiri | Shop quality products with nationwide delivery')">
     <meta name="twitter:description" content="@yield('description', 'Shop millions of products at affordable prices with nationwide delivery in Nigeria.')">
+    <meta name="twitter:image" content="{{ asset('images/vefiri-logo.jpeg') }}">
+    <meta name="twitter:image:alt" content="Vefiri logo">
 
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
