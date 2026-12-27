@@ -21,6 +21,7 @@ trait ProvidesStorefrontData
             'searchCategoryLinks' => $this->searchCategoryLinks(),
             'searchSuggestions' => $this->searchSuggestions(),
             'footerColumns' => $this->footerColumns(),
+            'socialLinks' => $this->socialLinks(),
             'paymentMethods' => ['Visa', 'Mastercard', 'Verve', 'Paystack', 'Flutterwave', 'Bank Transfer'],
         ];
     }
@@ -190,8 +191,21 @@ trait ProvidesStorefrontData
             ],
             [
                 'title' => 'Stay connected',
-                'links' => ['Facebook', 'Instagram', 'X (Twitter)', 'YouTube', 'TikTok'],
+                'links' => collect($this->socialLinks())->pluck('label')->all(),
             ],
+        ];
+    }
+
+    /**
+     * @return array<int, array{icon: string, label: string, href: string}>
+     */
+    private function socialLinks(): array
+    {
+        return [
+            ['icon' => 'instagram', 'label' => 'Instagram', 'href' => 'https://www.instagram.com/vefiritech/'],
+            ['icon' => 'facebook', 'label' => 'Facebook', 'href' => 'https://www.facebook.com/share/19v6QbrRjL/'],
+            ['icon' => 'x', 'label' => 'X (Twitter)', 'href' => 'https://x.com/vefiritech'],
+            ['icon' => 'youtube', 'label' => 'YouTube', 'href' => 'https://youtube.com/@vefiritech?si=6rx6uc7yhAe69LCt'],
         ];
     }
 }

@@ -114,4 +114,24 @@ class HomePageTest extends TestCase
         $response->assertSee('https://x.com/vefiritech', false);
         $response->assertSee('https://youtube.com/@vefiritech?si=6rx6uc7yhAe69LCt', false);
     }
+
+    public function test_stay_connected_section_links_to_the_vefiri_social_profiles(): void
+    {
+        $response = $this->get(route('home'));
+
+        $response->assertOk();
+        $stayConnected = Str::between($response->getContent(), 'aria-label="Stay connected"', '</nav>');
+
+        foreach ([
+            'https://www.instagram.com/vefiritech/',
+            'https://www.facebook.com/share/19v6QbrRjL/',
+            'https://x.com/vefiritech',
+            'https://youtube.com/@vefiritech?si=6rx6uc7yhAe69LCt',
+        ] as $href) {
+            $this->assertStringContainsString('href="'.$href.'"', $stayConnected);
+        }
+
+        $this->assertStringContainsString('target="_blank"', $stayConnected);
+        $this->assertStringContainsString('rel="noopener noreferrer"', $stayConnected);
+    }
 }

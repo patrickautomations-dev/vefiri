@@ -1,7 +1,12 @@
 @props([
     'columns' => [],
+    'socialLinks' => [],
     'paymentMethods' => [],
 ])
+
+@php
+    $socialHrefs = collect($socialLinks)->pluck('href', 'label');
+@endphp
 
 <footer class="mt-4 border-t border-line bg-white">
     <div class="border-b border-line bg-[#fbfbfb] py-5">
@@ -38,20 +43,15 @@
                 </p>
 
                 <div class="mt-4 flex items-center gap-2">
-                    @foreach ([
-                        ['instagram', 'Instagram', 'https://www.instagram.com/vefiritech/'],
-                        ['facebook', 'Facebook', 'https://www.facebook.com/share/19v6QbrRjL/'],
-                        ['x', 'X', 'https://x.com/vefiritech'],
-                        ['youtube', 'YouTube', 'https://youtube.com/@vefiritech?si=6rx6uc7yhAe69LCt'],
-                    ] as [$icon, $label, $href])
+                    @foreach ($socialLinks as $social)
                         <a
-                            href="{{ $href }}"
+                            href="{{ $social['href'] }}"
                             target="_blank"
                             rel="noopener noreferrer"
-                            aria-label="{{ $label }}"
+                            aria-label="{{ $social['label'] }}"
                             class="flex size-8 items-center justify-center rounded-full bg-surface text-ink-soft transition hover:bg-ink hover:text-white"
                         >
-                            <x-ui.icon :name="$icon" class="size-3.5" />
+                            <x-ui.icon :name="$social['icon']" class="size-3.5" />
                         </a>
                     @endforeach
                 </div>
@@ -65,16 +65,20 @@
                             @continue($link === 'Become a verified vendor' && auth()->user()?->isVendor())
 
                             @php
-                                $linkHref = match ($link) {
-                                    'Returns & refunds' => route('pages.returns'),
-                                    'Become a verified vendor' => route('vendors.index'),
-                                    'Help Center' => route('pages.returns'),
-                                    default => route('home'),
-                                };
+                                $isSocialLink = $socialHrefs->has($link);
+                                $linkHref = $isSocialLink
+                                    ? $socialHrefs[$link]
+                                    : match ($link) {
+                                        'Returns & refunds' => route('pages.returns'),
+                                        'Become a verified vendor' => route('vendors.index'),
+                                        'Help Center' => route('pages.returns'),
+                                        default => route('home'),
+                                    };
                             @endphp
                             <li>
                                 <a
                                     href="{{ $linkHref }}"
+                                    @if ($isSocialLink) target="_blank" rel="noopener noreferrer" @endif
                                     class="text-2xs leading-5 text-muted transition hover:text-brand-600"
                                 >
                                     {{ $link }}

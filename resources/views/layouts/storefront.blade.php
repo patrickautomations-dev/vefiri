@@ -63,6 +63,7 @@
 
     <x-navigation.footer
         :columns="$footerColumns"
+        :social-links="$socialLinks"
         :payment-methods="$paymentMethods"
     />
 

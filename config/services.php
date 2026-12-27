@@ -4,6 +4,10 @@ $cloudinaryUrl = env('CLOUDINARY_URL');
 $cloudinaryParts = is_string($cloudinaryUrl) && $cloudinaryUrl !== '' ? parse_url($cloudinaryUrl) : [];
 $cloudinaryParts = is_array($cloudinaryParts) ? $cloudinaryParts : [];
 
+$cloudinaryCredential = static function (mixed $value, string $fallback): string {
+    return is_string($value) && $value !== '' ? $value : $fallback;
+};
+
 return [
 
     /*
@@ -40,9 +44,9 @@ return [
     ],
 
     'cloudinary' => [
-        'cloud' => env('CLOUDINARY_CLOUD_NAME', (string) ($cloudinaryParts['host'] ?? '')),
-        'key' => env('CLOUDINARY_API_KEY', rawurldecode((string) ($cloudinaryParts['user'] ?? ''))),
-        'secret' => env('CLOUDINARY_API_SECRET', rawurldecode((string) ($cloudinaryParts['pass'] ?? ''))),
+        'cloud' => $cloudinaryCredential(env('CLOUDINARY_CLOUD_NAME'), (string) ($cloudinaryParts['host'] ?? '')),
+        'key' => $cloudinaryCredential(env('CLOUDINARY_API_KEY'), rawurldecode((string) ($cloudinaryParts['user'] ?? ''))),
+        'secret' => $cloudinaryCredential(env('CLOUDINARY_API_SECRET'), rawurldecode((string) ($cloudinaryParts['pass'] ?? ''))),
         'api_base' => env('CLOUDINARY_API_BASE', 'https://api.cloudinary.com'),
         'public_id_prefix' => env('CLOUDINARY_PUBLIC_ID_PREFIX', 'cloudinary/vendor-products'),
         'inquiry_public_id_prefix' => env('CLOUDINARY_INQUIRY_PUBLIC_ID_PREFIX', 'cloudinary/product-inquiries'),
