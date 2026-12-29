@@ -23,7 +23,7 @@
                     <tr>
                         <td style="padding:28px 32px 10px;">
                             <a href="{{ $brandUrl ?? 'https://vefiri.com' }}" style="display:inline-block; color:#1c1c1c; text-decoration:none;">
-                                <img src="{{ $brandLogoUrl ?? 'https://vefiri.com/images/email/vefiri-icon.png' }}" width="40" height="40" alt="Vefiri logo" style="display:inline-block; width:40px; height:40px; border:0; border-radius:9px; vertical-align:middle;">
+                                <img src="{{ $brandLogoUrl ?? 'https://vefiri.com/images/vefiri-logo.jpeg' }}" width="40" height="40" alt="Vefiri logo" style="display:inline-block; width:40px; height:40px; border:0; border-radius:9px; vertical-align:middle;">
                                 <span style="display:inline-block; padding-left:10px; vertical-align:middle; font-size:25px; font-weight:800; letter-spacing:-1.2px; color:#1c1c1c;">
                                     <span style="color:#ff5a00;">Ve</span>firi
                                 </span>

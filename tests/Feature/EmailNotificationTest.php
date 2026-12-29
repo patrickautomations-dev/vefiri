@@ -170,7 +170,7 @@ class EmailNotificationTest extends TestCase
             $html = $mailable->render();
 
             $this->assertStringNotContainsString('localhost', $html);
-            $this->assertStringContainsString('src="https://vefiri.com/images/email/vefiri-icon.png"', $html);
+            $this->assertStringContainsString('src="https://vefiri.com/images/vefiri-logo.jpeg"', $html);
             $this->assertStringContainsString('href="https://vefiri.com"', $html);
             $this->assertStringContainsString('>vefiri.com</a>', $html);
         }

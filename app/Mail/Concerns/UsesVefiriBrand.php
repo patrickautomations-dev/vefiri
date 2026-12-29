@@ -15,7 +15,7 @@ trait UsesVefiriBrand
             'brandName' => (string) config('app.name', 'Vefiri'),
             'brandUrl' => $brandUrl,
             'brandHost' => (string) (parse_url($brandUrl, PHP_URL_HOST) ?: 'vefiri.com'),
-            'brandLogoUrl' => $brandUrl.'/images/email/vefiri-icon.png',
+            'brandLogoUrl' => $brandUrl.'/images/vefiri-logo.jpeg',
             'supportEmail' => (string) config('vefiri.support_email', 'support@vefiri.com'),
         ];
     }

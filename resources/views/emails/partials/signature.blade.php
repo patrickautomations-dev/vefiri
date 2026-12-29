@@ -1,7 +1,7 @@
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%; border-top:1px solid #e6e6e6; padding-top:22px;">
     <tr>
         <td width="54" valign="top" style="width:54px;">
-            <img src="{{ $brandLogoUrl ?? 'https://vefiri.com/images/email/vefiri-icon.png' }}" width="44" height="44" alt="Vefiri logo" style="display:block; width:44px; height:44px; border:0; border-radius:10px;">
+            <img src="{{ $brandLogoUrl ?? 'https://vefiri.com/images/vefiri-logo.jpeg' }}" width="44" height="44" alt="Vefiri logo" style="display:block; width:44px; height:44px; border:0; border-radius:10px;">
         </td>
         <td valign="top" style="padding-left:14px;">
             <p style="margin:0; font-size:19px; line-height:24px; font-weight:800; letter-spacing:-0.8px; color:#1c1c1c;">
