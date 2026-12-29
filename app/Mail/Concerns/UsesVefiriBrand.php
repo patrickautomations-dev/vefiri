@@ -9,11 +9,24 @@ trait UsesVefiriBrand
      */
     protected function brandData(): array
     {
+        $brandUrl = $this->brandUrl();
+
         return [
             'brandName' => (string) config('app.name', 'Vefiri'),
-            'brandUrl' => (string) config('app.url'),
-            'brandHost' => (string) (parse_url((string) config('app.url'), PHP_URL_HOST) ?: 'vefiri.com'),
+            'brandUrl' => $brandUrl,
+            'brandHost' => (string) (parse_url($brandUrl, PHP_URL_HOST) ?: 'vefiri.com'),
+            'brandLogoUrl' => $brandUrl.'/images/email/vefiri-icon.png',
             'supportEmail' => (string) config('vefiri.support_email', 'support@vefiri.com'),
         ];
+    }
+
+    protected function brandUrl(): string
+    {
+        return rtrim((string) config('vefiri.url', 'https://vefiri.com'), '/');
+    }
+
+    protected function brandRoute(string $name, mixed $parameters = []): string
+    {
+        return $this->brandUrl().route($name, $parameters, false);
     }
 }

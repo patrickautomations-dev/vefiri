@@ -157,6 +157,25 @@ class EmailNotificationTest extends TestCase
         }
     }
 
+    public function test_emails_use_public_vefiri_urls_for_logo_links_and_footer(): void
+    {
+        config([
+            'app.url' => 'http://localhost:8000',
+            'vefiri.url' => 'https://vefiri.com',
+        ]);
+
+        $user = User::factory()->create(['email' => 'ada@example.com']);
+
+        foreach ([new WelcomeMail($user), new LoginNotificationMail($user, 'Dec 29, 2026 at 10:00 AM WAT', '127.0.0.1', 'PHPUnit')] as $mailable) {
+            $html = $mailable->render();
+
+            $this->assertStringNotContainsString('localhost', $html);
+            $this->assertStringContainsString('src="https://vefiri.com/images/email/vefiri-icon.png"', $html);
+            $this->assertStringContainsString('href="https://vefiri.com"', $html);
+            $this->assertStringContainsString('>vefiri.com</a>', $html);
+        }
+    }
+
     /**
      * @return array<string, mixed>
      */

@@ -30,8 +30,8 @@ class VendorApplicationRejectedMail extends Mailable
             with: [
                 ...$this->brandData(),
                 'application' => $this->application,
-                'applicationUrl' => route('vendors.status'),
-                'reapplyUrl' => route('vendors.apply'),
+                'applicationUrl' => $this->brandRoute('vendors.status'),
+                'reapplyUrl' => $this->brandRoute('vendors.apply'),
             ],
         );
     }

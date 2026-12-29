@@ -30,8 +30,8 @@ class WelcomeMail extends Mailable
             with: [
                 ...$this->brandData(),
                 'user' => $this->user,
-                'accountUrl' => route('account.show'),
-                'homeUrl' => route('home'),
+                'accountUrl' => $this->brandRoute('account.show'),
+                'homeUrl' => $this->brandRoute('home'),
             ],
         );
     }

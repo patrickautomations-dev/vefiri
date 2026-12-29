@@ -30,7 +30,7 @@ class VendorApplicationReceivedMail extends Mailable
             with: [
                 ...$this->brandData(),
                 'application' => $this->application,
-                'applicationUrl' => route('vendors.status'),
+                'applicationUrl' => $this->brandRoute('vendors.status'),
             ],
         );
     }

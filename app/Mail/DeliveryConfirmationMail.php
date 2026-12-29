@@ -30,7 +30,7 @@ class DeliveryConfirmationMail extends Mailable
             with: [
                 ...$this->brandData(),
                 'order' => $this->order,
-                'orderUrl' => route('orders.show', $this->order),
+                'orderUrl' => $this->brandRoute('orders.show', $this->order),
             ],
         );
     }

@@ -38,7 +38,7 @@ class LoginNotificationMail extends Mailable
                 'signedInAt' => $this->signedInAt,
                 'ipAddress' => $this->ipAddress,
                 'device' => $this->device,
-                'accountUrl' => route('account.show'),
+                'accountUrl' => $this->brandRoute('account.show'),
             ],
         );
     }

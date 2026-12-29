@@ -35,8 +35,8 @@ class VendorApplicationApprovedMail extends Mailable
                 ...$this->brandData(),
                 'application' => $this->application,
                 'vendor' => $this->vendor,
-                'vendorDashboardUrl' => route('vendor.dashboard'),
-                'applicationUrl' => route('vendors.status'),
+                'vendorDashboardUrl' => $this->brandRoute('vendor.dashboard'),
+                'applicationUrl' => $this->brandRoute('vendors.status'),
             ],
         );
     }
