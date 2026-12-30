@@ -53,7 +53,7 @@ final class ProductCatalog
                     'price' => $product->price,
                     'old_price' => $product->compare_price,
                     'discount' => $product->discountPercentage(),
-                    'rating' => 0,
+                    'rating' => $product->rating === null ? 0 : (float) $product->rating,
                     'sold' => null,
                     'choice' => false,
                     'free_shipping' => false,

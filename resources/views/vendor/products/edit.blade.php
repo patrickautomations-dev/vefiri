@@ -87,6 +87,27 @@
                                 <span class="text-2xs text-brand-700">{{ $message }}</span>
                             @enderror
                         </label>
+
+                        @php($selectedRating = old('rating', $product->rating))
+
+                        <label class="grid gap-1.5">
+                            <span class="text-xs font-semibold text-ink">Product rating (optional)</span>
+                            <select
+                                name="rating"
+                                class="h-10 rounded-xl border border-line bg-white px-3 text-xs font-semibold text-ink outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10"
+                            >
+                                <option value="" @selected(blank($selectedRating))>No rating</option>
+                                @for ($rating = 0.5; $rating <= 5; $rating += 0.5)
+                                    <option value="{{ $rating }}" @selected(filled($selectedRating) && (float) $selectedRating === $rating)>
+                                        {{ number_format($rating, 1) }} {{ $rating == 1 ? 'star' : 'stars' }}
+                                    </option>
+                                @endfor
+                            </select>
+                            <span class="text-2xs text-muted">Set a star rating from 0.5 to 5, including half stars. Shoppers see this on product cards.</span>
+                            @error('rating')
+                                <span class="text-2xs text-brand-700">{{ $message }}</span>
+                            @enderror
+                        </label>
                     </div>
                 </section>
 

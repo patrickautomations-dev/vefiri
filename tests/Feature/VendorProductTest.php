@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Models\Vendor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Concerns\UsesCloudinary;
 use Tests\TestCase;
 
@@ -55,6 +56,7 @@ class VendorProductTest extends TestCase
             'price' => 45000,
             'compare_price' => 60000,
             'stock' => 12,
+            'rating' => '4.5',
             ...$this->cloudinaryImagePayload($vendor),
             'is_active' => '1',
         ]);
@@ -71,6 +73,7 @@ class VendorProductTest extends TestCase
         $this->assertSame($vendor->id, $product->vendor_id);
         $this->assertSame('handwoven-leather-tote', $product->slug);
         $this->assertTrue($product->is_active);
+        $this->assertSame('4.5', $product->rating);
         $this->assertStringStartsWith('cloudinary/vendor-products/'.$vendor->id.'/', $product->image_path);
         $this->assertStringContainsString('res.cloudinary.com/test-cloud/image/upload/f_auto,q_auto,c_limit,w_1200/', $product->imageUrl());
 
@@ -82,7 +85,9 @@ class VendorProductTest extends TestCase
         $this->get(route('home'))
             ->assertOk()
             ->assertSeeText("Today's deals")
-            ->assertSeeText('Handwoven Leather Tote');
+            ->assertSeeText('Handwoven Leather Tote')
+            ->assertSee('aria-label="4.5 out of 5 stars"', false)
+            ->assertSee('style="width: 50%"', false);
 
         $this->get(route('products.show', $product->catalogKey()))
             ->assertOk()
@@ -94,17 +99,19 @@ class VendorProductTest extends TestCase
     public function test_vendors_can_view_their_forms_and_update_their_own_product(): void
     {
         $vendor = Vendor::factory()->create();
-        $product = Product::factory()->for($vendor)->create();
+        $product = Product::factory()->for($vendor)->withRating(5)->create();
 
         $this->actingAs($vendor->user)
             ->get(route('vendor.products.create'))
             ->assertOk()
-            ->assertSeeText('Upload a new product');
+            ->assertSeeText('Upload a new product')
+            ->assertSee('name="rating"', false);
 
         $this->actingAs($vendor->user)
             ->get(route('vendor.products.edit', $product))
             ->assertOk()
-            ->assertSeeText('Edit product');
+            ->assertSeeText('Edit product')
+            ->assertSee('value="5" selected', false);
 
         $this->actingAs($vendor->user)
             ->patch(route('vendor.products.update', $product), [
@@ -113,6 +120,7 @@ class VendorProductTest extends TestCase
                 'description' => 'An updated product description that is long enough to pass validation checks.',
                 'price' => 25000,
                 'stock' => 4,
+                'rating' => '3.5',
                 'is_active' => '0',
             ])
             ->assertRedirect(route('vendor.products.index'));
@@ -122,7 +130,39 @@ class VendorProductTest extends TestCase
         $this->assertSame('Updated Vendor Product', $product->name);
         $this->assertSame(25000, $product->price);
         $this->assertSame(4, $product->stock);
+        $this->assertSame('3.5', $product->rating);
         $this->assertFalse($product->is_active);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function invalidProductRatings(): array
+    {
+        return [
+            'zero stars' => ['0'],
+            'above five stars' => ['5.5'],
+            'not a half star' => ['4.3'],
+        ];
+    }
+
+    #[DataProvider('invalidProductRatings')]
+    public function test_vendor_product_rating_must_be_a_half_star_between_0_5_and_5(string $rating): void
+    {
+        $vendor = Vendor::factory()->create();
+
+        $this->actingAs($vendor->user)
+            ->post(route('vendor.products.store'), [
+                'name' => 'Rated Tote Bag',
+                'category' => "Women's Fashion",
+                'description' => 'A handwoven leather tote bag made by artisans in Aba with a durable lined interior.',
+                'price' => 45000,
+                'stock' => 12,
+                'rating' => $rating,
+                ...$this->cloudinaryImagePayload($vendor),
+                'is_active' => '1',
+            ])
+            ->assertSessionHasErrors('rating');
     }
 
     public function test_vendors_cannot_update_another_vendors_product(): void

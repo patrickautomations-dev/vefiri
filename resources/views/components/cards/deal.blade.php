@@ -36,7 +36,9 @@
         </a>
 
         <x-ui.price :amount="$product['price']" :old="$product['old_price']" size="md" class="mt-2" />
-        <x-ui.rating :rating="$product['rating']" class="mt-1.5" compact />
+        @if ($product['rating'] > 0)
+            <x-ui.rating :rating="$product['rating']" class="mt-1.5" compact />
+        @endif
         <x-ui.discount-meter :percentage="$progress" class="mt-2.5" />
 
         <button

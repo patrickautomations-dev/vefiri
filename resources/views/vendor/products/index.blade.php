@@ -71,6 +71,9 @@
                             <div class="min-w-0 flex-1">
                                 <p class="truncate text-sm font-semibold text-ink">{{ $product->name }}</p>
                                 <p class="mt-0.5 text-2xs text-muted">{{ $product->category }}</p>
+                                @if ($product->rating)
+                                    <x-ui.rating :rating="$product->rating" compact class="mt-1" />
+                                @endif
                                 <p class="mt-1 text-2xs text-muted">Price: <span class="font-semibold text-ink">&#8358;{{ number_format($product->price) }}</span> @if ($product->compare_price) &middot; Was <span class="line-through">&#8358;{{ number_format($product->compare_price) }}</span> @endif &middot; Stock: {{ $product->stock }}</p>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">

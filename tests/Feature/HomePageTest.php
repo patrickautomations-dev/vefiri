@@ -169,6 +169,20 @@ class HomePageTest extends TestCase
             });
     }
 
+    public function test_storefront_displays_vendor_ratings_and_hides_empty_stars_for_unrated_products(): void
+    {
+        Product::factory()->withRating(4.5)->create(['name' => 'Half Star Rated Product']);
+        Product::factory()->create(['name' => 'Unrated Product']);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSeeText('Half Star Rated Product')
+            ->assertSeeText('Unrated Product')
+            ->assertSee('aria-label="4.5 out of 5 stars"', false)
+            ->assertSee('style="width: 50%"', false)
+            ->assertDontSee('aria-label="0 out of 5 stars"', false);
+    }
+
     public function test_homepage_only_shows_products_from_approved_non_suspended_vendors(): void
     {
         Product::factory()->create(['name' => 'Approved Vendor Item']);

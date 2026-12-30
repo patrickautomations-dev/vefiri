@@ -40,6 +40,7 @@ class ProductFactory extends Factory
             'price' => $price,
             'compare_price' => null,
             'stock' => fake()->numberBetween(0, 100),
+            'rating' => null,
             'image_path' => 'vendor-products/placeholder.webp',
             'is_active' => true,
         ];
@@ -49,6 +50,13 @@ class ProductFactory extends Factory
     {
         return $this->state(fn (array $attributes): array => [
             'is_active' => false,
+        ]);
+    }
+
+    public function withRating(float $rating): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'rating' => $rating,
         ]);
     }
 }

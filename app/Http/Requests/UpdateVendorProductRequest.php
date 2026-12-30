@@ -36,6 +36,7 @@ class UpdateVendorProductRequest extends FormRequest
             'price' => ['required', 'integer', 'min:100', 'max:1000000000'],
             'compare_price' => ['nullable', 'integer', 'gt:price', 'max:1000000000'],
             'stock' => ['required', 'integer', 'min:0', 'max:1000000'],
+            'rating' => ['nullable', 'numeric', 'between:0.5,5', 'multiple_of:0.5'],
             'image_token' => ['sometimes', 'nullable', 'string', 'max:100'],
             'image_version' => ['sometimes', 'nullable', 'integer', 'min:1'],
             'image_signature' => ['sometimes', 'nullable', 'string', 'size:40'],

@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Storage;
     'price',
     'compare_price',
     'stock',
+    'rating',
     'image_path',
     'is_active',
 ])]
@@ -34,6 +35,7 @@ class Product extends Model
             'price' => 'integer',
             'compare_price' => 'integer',
             'stock' => 'integer',
+            'rating' => 'decimal:1',
             'is_active' => 'boolean',
         ];
     }
