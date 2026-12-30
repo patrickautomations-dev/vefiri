@@ -9,7 +9,6 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
 use App\Models\Vendor;
-use App\Services\ProductCatalog;
 use Database\Seeders\CouponSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request as ClientRequest;
@@ -812,54 +811,6 @@ class CheckoutTest extends TestCase
             ->assertJsonValidationErrors('idempotency_key');
 
         $this->assertSame(1, Order::query()->count());
-    }
-
-    public function test_static_catalog_products_can_be_checked_out(): void
-    {
-        Http::preventStrayRequests();
-        Http::fake([
-            'https://api.paystack.co/transaction/initialize' => Http::response([
-                'status' => true,
-                'data' => ['authorization_url' => 'https://checkout.paystack.com/static'],
-            ]),
-        ]);
-
-        $user = User::factory()->create();
-        $product = app(ProductCatalog::class)->find('headphones');
-        $unitPrice = $product['price'] * 100;
-
-        $this->actingAs($user)
-            ->withHeader('X-Idempotency-Key', 'checkout-static')
-            ->postJson(route('checkout.store'), $this->checkoutPayload([
-                ['product_id' => 'headphones', 'quantity' => 2],
-            ]))
-            ->assertOk()
-            ->assertJsonPath('checkout_url', 'https://checkout.paystack.com/static');
-
-        $order = Order::query()->where('idempotency_key', 'checkout-static')->firstOrFail();
-
-        $this->assertSame($unitPrice * 2, $order->subtotal);
-        $this->assertSame(96_000, $order->tax_total);
-        $this->assertSame(1_376_000, $order->total);
-
-        $this->assertDatabaseHas('order_items', [
-            'order_id' => $order->getKey(),
-            'vendor_id' => null,
-            'product_id' => null,
-            'product_key' => 'headphones',
-            'product_name' => $product['title'],
-            'unit_price' => $unitPrice,
-            'quantity' => 2,
-            'line_total' => $unitPrice * 2,
-        ]);
-
-        Http::assertSent(function (ClientRequest $request): bool {
-            $data = $request->data();
-
-            return $data['amount'] === 1_376_000
-            && ! array_key_exists('split', $data)
-            && $data['metadata']['vendors'] === [];
-        });
     }
 
     public function test_products_from_suspended_vendors_cannot_be_checked_out(): void

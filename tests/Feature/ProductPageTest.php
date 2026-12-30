@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\Product;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class ProductPageTest extends TestCase
@@ -11,32 +13,52 @@ class ProductPageTest extends TestCase
 
     public function test_product_details_page_renders_product_and_related_items(): void
     {
-        $response = $this->get(route('products.show', 'headphones'));
+        Storage::fake('public');
+        Storage::disk('public')->put('vendor-products/headphones.jpg', 'image-bytes');
+
+        $headphones = Product::factory()->create([
+            'slug' => 'wireless-headphones',
+            'category' => 'Consumer Electronics',
+            'image_path' => 'vendor-products/headphones.jpg',
+        ]);
+        Product::factory()->create([
+            'slug' => 'smart-speaker',
+            'category' => 'Consumer Electronics',
+        ]);
+
+        $response = $this->get(route('products.show', $headphones->catalogKey()));
 
         $response->assertOk();
         $response->assertSee('data-product-purchase', false);
         $response->assertSee('data-quantity-select', false);
         $response->assertSee('More products for sale');
         $response->assertSee('data-more-item', false);
-        $response->assertSee('images/products/headphones.webp', false);
+        $response->assertSee('vendor-products/headphones.jpg', false);
         $response->assertDontSee('data-load-more-controls', false);
         $response->assertDontSee('.avif', false);
     }
 
     public function test_related_products_only_include_products_from_the_same_category(): void
     {
-        $response = $this->get(route('products.show', 'men-fashion'));
+        $shirt = Product::factory()->create(['slug' => 'mens-shirt', 'category' => "Men's Fashion"]);
+        $watch = Product::factory()->create(['slug' => 'mens-watch', 'category' => "Men's Fashion"]);
+        Product::factory()->create(['slug' => 'wireless-headphones', 'category' => 'Consumer Electronics']);
+
+        $response = $this->get(route('products.show', $shirt->catalogKey()));
 
         $response->assertOk()
             ->assertViewHas('category', "Men's Fashion")
-            ->assertViewHas('relatedProducts', fn (array $relatedProducts): bool => collect($relatedProducts)->pluck('id')->all() === ['watch'])
+            ->assertViewHas('relatedProducts', fn (array $relatedProducts): bool => collect($relatedProducts)->pluck('id')->all() === [$watch->catalogKey()])
             ->assertSee("Browse all Men's Fashion")
             ->assertSee(route('categories.show', 'mens-fashion'), false);
     }
 
     public function test_related_products_section_is_hidden_when_no_other_products_share_the_category(): void
     {
-        $response = $this->get(route('products.show', 'sneakers'));
+        $sneakers = Product::factory()->create(['slug' => 'running-sneakers', 'category' => 'Sports & Outdoors']);
+        Product::factory()->create(['slug' => 'wireless-headphones', 'category' => 'Consumer Electronics']);
+
+        $response = $this->get(route('products.show', $sneakers->catalogKey()));
 
         $response->assertOk()
             ->assertViewHas('relatedProducts', []);

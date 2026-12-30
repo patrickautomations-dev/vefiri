@@ -7,7 +7,7 @@
     <div class="relative aspect-square overflow-hidden bg-[#f6f6f6]">
         <a href="{{ route('products.show', $product['id']) }}" class="block h-full w-full" aria-label="{{ $product['title'] }}">
             <img
-                src="{{ asset($product['image']) }}"
+                src="{{ str_starts_with($product['image'], 'http') ? $product['image'] : asset($product['image']) }}"
                 alt="{{ $product['title'] }}"
                 onerror="this.onerror=null;this.src='{{ asset('images/product-placeholder.svg') }}';"
                 width="480"
@@ -45,7 +45,7 @@
             data-product-id="{{ $product['id'] }}"
             data-product-title="{{ $product['title'] }}"
             data-product-price="{{ $product['price'] }}"
-            data-product-image="{{ asset($product['image']) }}"
+            data-product-image="{{ str_starts_with($product['image'], 'http') ? $product['image'] : asset($product['image']) }}"
             data-product-store="{{ $product['store'] }}"
             class="mt-3 inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-full bg-brand-50 text-2xs font-bold text-brand-700 transition hover:bg-brand-600 hover:text-white"
         >

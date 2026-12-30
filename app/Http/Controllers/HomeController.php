@@ -11,31 +11,26 @@ class HomeController extends Controller
 {
     use ProvidesStorefrontData;
 
+    private const TODAYS_DEALS_LIMIT = 12;
+
+    private const SUPER_DEALS_LIMIT = 12;
+
     public function __construct(private readonly ProductCatalog $catalog) {}
 
     public function __invoke(): View
     {
-        $products = $this->catalog->all();
+        $products = array_values($this->catalog->all());
+        $todaysDeals = array_slice($products, 0, self::TODAYS_DEALS_LIMIT);
+        $superDeals = array_slice($products, self::TODAYS_DEALS_LIMIT, self::SUPER_DEALS_LIMIT);
+        $moreToLove = array_slice($products, self::TODAYS_DEALS_LIMIT + self::SUPER_DEALS_LIMIT);
 
         return view('home', [
             ...$this->sharedData(),
-            'heroSlides' => $this->heroSlides($products),
+            'heroSlides' => $this->heroSlides(),
             'quickCategories' => $this->quickCategories(),
-            'dealTabs' => $this->dealTabs($products),
-            'superDeals' => $this->selectProducts($products, [
-                'car-vacuum',
-                'gan-charger',
-                'headphones',
-                'led-strip',
-                'watch',
-                'sneakers',
-                'skincare',
-                'tools',
-                'chair',
-                'pets',
-            ]),
-            'recommendationTabs' => $this->recommendationTabs($products),
-            'vendorProducts' => array_values($this->catalog->vendorProducts(12)),
+            'dealTabs' => $this->dealTabs($todaysDeals),
+            'superDeals' => $superDeals,
+            'recommendationTabs' => $this->recommendationTabs($moreToLove),
             'promoBanners' => $this->promoBanners(),
             'businessUrl' => $this->businessUrl(),
             'businessStats' => [
@@ -105,8 +100,65 @@ class HomeController extends Controller
     /**
      * @return array<int, array<string, mixed>>
      */
-    private function heroSlides(array $products): array
+    private function heroSlides(): array
     {
+        $cards = [
+            'smartphone' => [
+                'image' => 'images/products/smartphone.jpg',
+                'title' => '5G Unlocked Smartphone with 6.7-inch AMOLED Display, 256GB Storage and 50MP Triple Camera',
+                'price' => 139500,
+                'discount' => 44,
+            ],
+            'headphones' => [
+                'image' => 'images/products/headphones.webp',
+                'title' => 'Earphone Clip Wireless Bluetooth Headphone Bone Conduction Headset TWS Sports with Noise Canceling',
+                'price' => 6400,
+                'discount' => 55,
+            ],
+            'watch' => [
+                'image' => 'images/products/watch.jpg',
+                'title' => 'Classic Minimalist Quartz Watch, Stainless Steel Mesh Strap Waterproof Wristwatch for Men and Women',
+                'price' => 27900,
+                'discount' => 60,
+            ],
+            'skincare' => [
+                'image' => 'images/products/skincare.jpg',
+                'title' => 'Hydrating Skincare Set with Hyaluronic Acid, Gentle Cleanser, Serum and Moisturizer for Daily Care',
+                'price' => 19200,
+                'discount' => 64,
+            ],
+            'sneakers' => [
+                'image' => 'images/products/sneakers.jpg',
+                'title' => 'Lightweight Breathable Running Sneakers, Non-Slip Cushioned Sports Shoes for Men and Women',
+                'price' => 31000,
+                'discount' => 60,
+            ],
+            'chair' => [
+                'image' => 'images/products/chair.jpg',
+                'title' => 'Modern Ergonomic Accent Chair with Solid Wood Legs, Soft Upholstered Lounge Chair for Living Room',
+                'price' => 138000,
+                'discount' => 55,
+            ],
+            'camera' => [
+                'image' => 'images/products/camera.jpg',
+                'title' => 'Mirrorless Digital Camera with 24MP Sensor, 4K Video, Vlog Kit and 16-50mm Zoom Lens',
+                'price' => 93000,
+                'discount' => 50,
+            ],
+            'led-strip' => [
+                'image' => 'images/products/led-strip.webp',
+                'title' => 'RGB LED Strip Lights 5m-30m with App Control, Flexible Ribbon Tape for Bedroom Decoration',
+                'price' => 2400,
+                'discount' => 63,
+            ],
+            'bag' => [
+                'image' => 'images/products/bag.jpg',
+                'title' => 'Minimalist Leather Crossbody Bag, Adjustable Strap with Multiple Compartments for Everyday Use',
+                'price' => 26000,
+                'discount' => 60,
+            ],
+        ];
+
         $slides = [
             [
                 'eyebrow' => 'The biggest sale of the year',
@@ -144,7 +196,10 @@ class HomeController extends Controller
         ];
 
         foreach ($slides as $index => $slide) {
-            $slides[$index]['products'] = $this->selectProducts($products, $slide['product_keys']);
+            $slides[$index]['products'] = array_map(
+                fn (string $key): array => $cards[$key],
+                $slide['product_keys']
+            );
             unset($slides[$index]['product_keys']);
         }
 
@@ -173,129 +228,31 @@ class HomeController extends Controller
     }
 
     /**
-     * @param  array<string, array<string, mixed>>  $products
+     * @param  array<int, array<string, mixed>>  $todaysDeals
      * @return array<int, array{id: string, label: string, products: array<int, array<string, mixed>>}>
      */
-    private function dealTabs(array $products): array
+    private function dealTabs(array $todaysDeals): array
     {
         return [
             [
-                'id' => 'bundle',
-                'label' => 'Bundle deals',
-                'products' => $this->selectProducts($products, [
-                    'face-massager',
-                    'wrench-set',
-                    'card-sticker',
-                    'slippers',
-                    'fanny-pack',
-                    'headphones',
-                ]),
-            ],
-            [
-                'id' => 'daily',
-                'label' => 'SuperDeals',
-                'products' => $this->selectProducts($products, [
-                    'car-vacuum',
-                    'gan-charger',
-                    'led-strip',
-                    'watch',
-                    'speaker',
-                    'keyboard',
-                ]),
-            ],
-            [
-                'id' => 'big-save',
-                'label' => 'Big Save',
-                'products' => $this->selectProducts($products, [
-                    'smartphone',
-                    'laptop',
-                    'drone',
-                    'camera',
-                    'sneakers',
-                    'skincare',
-                ]),
+                'id' => 'todays-deals',
+                'label' => "Today's deals",
+                'products' => $todaysDeals,
             ],
         ];
     }
 
     /**
-     * @param  array<string, array<string, mixed>>  $products
+     * @param  array<int, array<string, mixed>>  $moreToLove
      * @return array<int, array{id: string, label: string, products: array<int, array<string, mixed>>}>
      */
-    private function recommendationTabs(array $products): array
+    private function recommendationTabs(array $moreToLove): array
     {
         return [
             [
                 'id' => 'recommended',
                 'label' => 'Recommended',
-                'products' => $this->selectProducts($products, [
-                    'bag',
-                    'perfume',
-                    'sunglasses',
-                    'heels',
-                    'chair',
-                    'toys',
-                    'pets',
-                    'jewelry',
-                    'gaming',
-                    'baby',
-                    'garden',
-                    'auto',
-                    'women-fashion',
-                    'men-fashion',
-                    'appliances',
-                    'cosmetics',
-                    'laptop',
-                    'speaker',
-                ]),
-            ],
-            [
-                'id' => 'new',
-                'label' => 'New arrivals',
-                'products' => $this->selectProducts($products, [
-                    'women-fashion',
-                    'men-fashion',
-                    'appliances',
-                    'cosmetics',
-                    'laptop',
-                    'speaker',
-                    'keyboard',
-                    'smartphone',
-                    'camera',
-                    'drone',
-                    'headphones',
-                    'watch',
-                    'led-strip',
-                    'sneakers',
-                    'skincare',
-                    'tools',
-                    'chair',
-                    'bag',
-                ]),
-            ],
-            [
-                'id' => 'best',
-                'label' => 'Best sellers',
-                'products' => $this->selectProducts($products, [
-                    'headphones',
-                    'car-vacuum',
-                    'gan-charger',
-                    'led-strip',
-                    'sneakers',
-                    'skincare',
-                    'smartphone',
-                    'watch',
-                    'bag',
-                    'tools',
-                    'perfume',
-                    'keyboard',
-                    'gaming',
-                    'camera',
-                    'speaker',
-                    'toys',
-                    'jewelry',
-                    'cosmetics',
-                ]),
+                'products' => $moreToLove,
             ],
         ];
     }
@@ -343,15 +300,5 @@ class HomeController extends Controller
             auth()->check() => route('vendors.apply'),
             default => route('register', ['type' => 'vendor']),
         };
-    }
-
-    /**
-     * @param  array<string, array<string, mixed>>  $products
-     * @param  array<int, string>  $keys
-     * @return array<int, array<string, mixed>>
-     */
-    private function selectProducts(array $products, array $keys): array
-    {
-        return array_values(array_intersect_key($products, array_flip($keys)));
     }
 }

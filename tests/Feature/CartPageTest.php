@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Cart;
 use App\Models\CartItem;
+use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -16,8 +17,12 @@ class CartPageTest extends TestCase
     {
         $user = User::factory()->create();
         $cart = Cart::factory()->for($user)->create();
+        $product = Product::factory()->create([
+            'name' => 'Wireless Bluetooth Headphones',
+            'price' => 6400,
+        ]);
         CartItem::factory()->for($cart)->create([
-            'product_key' => 'headphones',
+            'product_key' => $product->catalogKey(),
             'quantity' => 2,
             'unit_price' => 6400,
         ]);
@@ -26,7 +31,7 @@ class CartPageTest extends TestCase
             ->get(route('cart.index'))
             ->assertOk()
             ->assertSeeText('Shopping cart')
-            ->assertSeeText('Earphone Clip Wireless Bluetooth Headphone')
+            ->assertSeeText('Wireless Bluetooth Headphones')
             ->assertSeeText('12,800');
     }
 
@@ -34,8 +39,9 @@ class CartPageTest extends TestCase
     {
         $user = User::factory()->create();
         $cart = Cart::factory()->for($user)->create();
+        $product = Product::factory()->create(['price' => 6400]);
         CartItem::factory()->for($cart)->create([
-            'product_key' => 'headphones',
+            'product_key' => $product->catalogKey(),
             'quantity' => 2,
             'unit_price' => 6400,
         ]);
@@ -51,14 +57,15 @@ class CartPageTest extends TestCase
     {
         $user = User::factory()->create();
         $cart = Cart::factory()->for($user)->create();
+        $product = Product::factory()->create(['price' => 6400]);
         $item = CartItem::factory()->for($cart)->create([
-            'product_key' => 'headphones',
+            'product_key' => $product->catalogKey(),
             'quantity' => 1,
             'unit_price' => 6400,
         ]);
 
         $this->actingAs($user)
-            ->patch(route('cart.items.update', 'headphones'), ['quantity' => 3])
+            ->patch(route('cart.items.update', $product->catalogKey()), ['quantity' => 3])
             ->assertRedirect(route('cart.index'))
             ->assertSessionHas('status');
 
@@ -69,10 +76,11 @@ class CartPageTest extends TestCase
     {
         $user = User::factory()->create();
         $cart = Cart::factory()->for($user)->create();
-        $item = CartItem::factory()->for($cart)->create(['product_key' => 'headphones']);
+        $product = Product::factory()->create();
+        $item = CartItem::factory()->for($cart)->create(['product_key' => $product->catalogKey()]);
 
         $this->actingAs($user)
-            ->delete(route('cart.items.destroy', 'headphones'))
+            ->delete(route('cart.items.destroy', $product->catalogKey()))
             ->assertRedirect(route('cart.index'))
             ->assertSessionHas('toast', 'Item removed from your cart.')
             ->assertSessionMissing('status');

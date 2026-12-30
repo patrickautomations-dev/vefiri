@@ -33,22 +33,24 @@
                 </div>
             </div>
 
-            <div class="px-4 pt-4 sm:px-6">
-                <div class="no-scrollbar flex items-center gap-2 overflow-x-auto pb-4" role="tablist" aria-label="Deal collections">
-                    @foreach ($tabs as $tab)
-                        <button
-                            type="button"
-                            role="tab"
-                            data-tab-target="{{ $tab['id'] }}"
-                            data-active="{{ $loop->first ? 'true' : 'false' }}"
-                            aria-selected="{{ $loop->first ? 'true' : 'false' }}"
-                            class="shrink-0 rounded-full bg-surface px-4 py-2 text-xs font-semibold text-ink-soft transition hover:bg-brand-50 hover:text-brand-700 data-[active=true]:bg-ink data-[active=true]:text-white"
-                        >
-                            {{ $tab['label'] }}
-                        </button>
-                    @endforeach
+            @if (count($tabs) > 1)
+                <div class="px-4 pt-4 sm:px-6">
+                    <div class="no-scrollbar flex items-center gap-2 overflow-x-auto pb-4" role="tablist" aria-label="Deal collections">
+                        @foreach ($tabs as $tab)
+                            <button
+                                type="button"
+                                role="tab"
+                                data-tab-target="{{ $tab['id'] }}"
+                                data-active="{{ $loop->first ? 'true' : 'false' }}"
+                                aria-selected="{{ $loop->first ? 'true' : 'false' }}"
+                                class="shrink-0 rounded-full bg-surface px-4 py-2 text-xs font-semibold text-ink-soft transition hover:bg-brand-50 hover:text-brand-700 data-[active=true]:bg-ink data-[active=true]:text-white"
+                            >
+                                {{ $tab['label'] }}
+                            </button>
+                        @endforeach
+                    </div>
                 </div>
-            </div>
+            @endif
 
             @foreach ($tabs as $tab)
                 <div

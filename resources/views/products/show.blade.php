@@ -18,7 +18,7 @@
                 <div class="rounded-2xl border border-black/[0.04] bg-white p-3 shadow-card sm:p-5">
                     <div class="relative aspect-square overflow-hidden rounded-xl bg-[#f6f6f6]">
                         <img
-                            src="{{ asset($product['image']) }}"
+                            src="{{ str_starts_with($product['image'], 'http') ? $product['image'] : asset($product['image']) }}"
                             alt="{{ $product['title'] }}"
                             onerror="this.onerror=null;this.src='{{ asset('images/product-placeholder.svg') }}';"
                             width="720"

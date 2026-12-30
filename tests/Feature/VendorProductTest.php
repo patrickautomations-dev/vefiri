@@ -81,7 +81,7 @@ class VendorProductTest extends TestCase
 
         $this->get(route('home'))
             ->assertOk()
-            ->assertSeeText('Fresh from verified vendors')
+            ->assertSeeText("Today's deals")
             ->assertSeeText('Handwoven Leather Tote');
 
         $this->get(route('products.show', $product->catalogKey()))

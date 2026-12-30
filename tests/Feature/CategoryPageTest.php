@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Product;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -13,14 +14,18 @@ class CategoryPageTest extends TestCase
 
     public function test_category_page_lists_only_products_in_the_selected_category(): void
     {
+        $shirt = Product::factory()->create(['slug' => 'mens-shirt', 'category' => "Men's Fashion"]);
+        $watch = Product::factory()->create(['slug' => 'mens-watch', 'category' => "Men's Fashion"]);
+        $headphones = Product::factory()->create(['slug' => 'wireless-headphones', 'category' => 'Consumer Electronics']);
+
         $response = $this->get(route('categories.show', 'mens-fashion'));
 
         $response->assertOk()
             ->assertViewHas('category', "Men's Fashion")
-            ->assertViewHas('products', fn (Collection $products): bool => $products->pluck('id')->sort()->values()->all() === ['men-fashion', 'watch'])
-            ->assertSee(route('products.show', 'men-fashion'), false)
-            ->assertSee(route('products.show', 'watch'), false)
-            ->assertDontSee(route('products.show', 'headphones'), false);
+            ->assertViewHas('products', fn (Collection $products): bool => $products->pluck('id')->sort()->values()->all() === collect([$shirt->catalogKey(), $watch->catalogKey()])->sort()->values()->all())
+            ->assertSee(route('products.show', $shirt->catalogKey()), false)
+            ->assertSee(route('products.show', $watch->catalogKey()), false)
+            ->assertDontSee(route('products.show', $headphones->catalogKey()), false);
     }
 
     public function test_sidebar_and_mega_menu_categories_link_to_category_pages(): void

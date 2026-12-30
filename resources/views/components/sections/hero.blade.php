@@ -88,45 +88,49 @@
                                         </span>
                                     </div>
 
-                                    <div class="mt-5 flex gap-2 sm:hidden">
-                                        @foreach ($slide['products'] as $product)
-                                            <span class="w-14 overflow-hidden rounded-xl border border-white/40 bg-white p-0.5 shadow-md">
-                                                <img
-                                                    src="{{ asset($product['image']) }}"
-                                                    alt=""
-                                                    width="96"
-                                                    height="96"
-                                                    class="aspect-square w-full rounded-lg object-cover"
-                                                >
-                                            </span>
-                                        @endforeach
-                                    </div>
+                                    @if (count($slide['products']) > 0)
+                                        <div class="mt-5 flex gap-2 sm:hidden">
+                                            @foreach ($slide['products'] as $product)
+                                                <span class="w-14 overflow-hidden rounded-xl border border-white/40 bg-white p-0.5 shadow-md">
+                                                    <img
+                                                        src="{{ str_starts_with($product['image'], 'http') ? $product['image'] : asset($product['image']) }}"
+                                                        alt=""
+                                                        width="96"
+                                                        height="96"
+                                                        class="aspect-square w-full rounded-lg object-cover"
+                                                    >
+                                                </span>
+                                            @endforeach
+                                        </div>
+                                    @endif
                                 </div>
 
-                                <div class="relative hidden h-[290px] lg:block">
-                                    @foreach ($slide['products'] as $product)
-                                        <div
-                                            @class([
-                                                'absolute w-[148px] overflow-hidden rounded-2xl border border-white/50 bg-white p-1.5 shadow-[0_24px_60px_-18px_rgba(0,0,0,0.55)]',
-                                                'top-3 left-0 z-20 -rotate-6' => $loop->index === 0,
-                                                'top-0 right-0 z-10 rotate-3' => $loop->index === 1,
-                                                'right-10 bottom-0 z-30 rotate-1' => $loop->index === 2,
-                                            ])
-                                        >
-                                            <img
-                                                src="{{ asset($product['image']) }}"
-                                                alt="{{ $product['title'] }}"
-                                                width="260"
-                                                height="260"
-                                                class="aspect-square w-full rounded-xl object-cover"
+                                @if (count($slide['products']) > 0)
+                                    <div class="relative hidden h-[290px] lg:block">
+                                        @foreach ($slide['products'] as $product)
+                                            <div
+                                                @class([
+                                                    'absolute w-[148px] overflow-hidden rounded-2xl border border-white/50 bg-white p-1.5 shadow-[0_24px_60px_-18px_rgba(0,0,0,0.55)]',
+                                                    'top-3 left-0 z-20 -rotate-6' => $loop->index === 0,
+                                                    'top-0 right-0 z-10 rotate-3' => $loop->index === 1,
+                                                    'right-10 bottom-0 z-30 rotate-1' => $loop->index === 2,
+                                                ])
                                             >
-                                            <div class="flex items-center justify-between gap-1 px-1 pt-1.5 pb-0.5">
-                                                <span class="text-[11px] font-extrabold text-ink">₦{{ number_format($product['price']) }}</span>
-                                                <x-badges.discount :percentage="$product['discount']" />
+                                                <img
+                                                    src="{{ str_starts_with($product['image'], 'http') ? $product['image'] : asset($product['image']) }}"
+                                                    alt="{{ $product['title'] }}"
+                                                    width="260"
+                                                    height="260"
+                                                    class="aspect-square w-full rounded-xl object-cover"
+                                                >
+                                                <div class="flex items-center justify-between gap-1 px-1 pt-1.5 pb-0.5">
+                                                    <span class="text-[11px] font-extrabold text-ink">₦{{ number_format($product['price']) }}</span>
+                                                    <x-badges.discount :percentage="$product['discount']" />
+                                                </div>
                                             </div>
-                                        </div>
-                                    @endforeach
-                                </div>
+                                        @endforeach
+                                    </div>
+                                @endif
                             </div>
                         </article>
                     @endforeach

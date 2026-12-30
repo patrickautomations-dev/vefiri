@@ -13,21 +13,22 @@
                     accent
                 />
 
-                <div class="no-scrollbar flex items-center gap-1 overflow-x-auto" role="tablist" aria-label="Recommended products">
-                    @foreach ($tabs as $tab)
-                        <button
-                            type="button"
-                            role="tab"
-                            data-tab-target="{{ $tab['id'] }}"
-                            data-active="{{ $loop->first ? 'true' : 'false' }}"
-                            aria-selected="{{ $loop->first ? 'true' : 'false' }}"
-                            class="shrink-0 rounded-full px-3 py-2 text-xs font-semibold text-muted transition hover:bg-surface hover:text-ink data-[active=true]:bg-ink data-[active=true]:text-white"
-                        >
-                            {{ $tab['label'] }}
-                        </button>
-                    @endforeach
-                </div>
-            </div>
+                @if (count($tabs) > 1)
+                    <div class="no-scrollbar flex items-center gap-1 overflow-x-auto" role="tablist" aria-label="Recommended products">
+                        @foreach ($tabs as $tab)
+                            <button
+                                type="button"
+                                role="tab"
+                                data-tab-target="{{ $tab['id'] }}"
+                                data-active="{{ $loop->first ? 'true' : 'false' }}"
+                                aria-selected="{{ $loop->first ? 'true' : 'false' }}"
+                                class="shrink-0 rounded-full px-3 py-2 text-xs font-semibold text-muted transition hover:bg-surface hover:text-ink data-[active=true]:bg-ink data-[active=true]:text-white"
+                            >
+                                {{ $tab['label'] }}
+                            </button>
+                        @endforeach
+                    </div>
+                @endif
 
             @foreach ($tabs as $tab)
                 <div

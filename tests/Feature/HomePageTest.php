@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Product;
 use App\Models\User;
 use App\Models\Vendor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -14,6 +15,8 @@ class HomePageTest extends TestCase
 
     public function test_the_storefront_home_page_renders_with_vefiri_branding(): void
     {
+        Product::factory()->create();
+
         $response = $this->get(route('home'));
 
         $response->assertOk();
@@ -133,5 +136,52 @@ class HomePageTest extends TestCase
 
         $this->assertStringContainsString('target="_blank"', $stayConnected);
         $this->assertStringContainsString('rel="noopener noreferrer"', $stayConnected);
+    }
+
+    public function test_homepage_distributes_vendor_products_across_sections_by_cap(): void
+    {
+        $products = collect();
+
+        for ($index = 0; $index < 26; $index++) {
+            $products->push(Product::factory()->create([
+                'name' => 'Vendor Deal '.($index + 1),
+                'created_at' => now()->subMinutes($index),
+            ]));
+        }
+
+        $expectedKeys = fn (int $offset, ?int $length = null): array => $products
+            ->slice($offset, $length)
+            ->map(fn (Product $product): string => $product->catalogKey())
+            ->values()
+            ->all();
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertViewHas('dealTabs', function (array $tabs) use ($expectedKeys): bool {
+                return count($tabs) === 1
+                    && $tabs[0]['label'] === "Today's deals"
+                    && collect($tabs[0]['products'])->pluck('id')->all() === $expectedKeys(0, 12);
+            })
+            ->assertViewHas('superDeals', fn (array $deals): bool => collect($deals)->pluck('id')->all() === $expectedKeys(12, 12))
+            ->assertViewHas('recommendationTabs', function (array $tabs) use ($expectedKeys): bool {
+                return count($tabs) === 1
+                    && collect($tabs[0]['products'])->pluck('id')->all() === $expectedKeys(24);
+            });
+    }
+
+    public function test_homepage_only_shows_products_from_approved_non_suspended_vendors(): void
+    {
+        Product::factory()->create(['name' => 'Approved Vendor Item']);
+
+        $suspendedVendor = Vendor::factory()->create();
+        $suspendedVendor->user->forceFill(['suspended_at' => now()])->save();
+        Product::factory()->for($suspendedVendor)->create(['name' => 'Suspended Vendor Item']);
+        Product::factory()->inactive()->create(['name' => 'Inactive Vendor Item']);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSeeText('Approved Vendor Item')
+            ->assertDontSeeText('Suspended Vendor Item')
+            ->assertDontSeeText('Inactive Vendor Item');
     }
 }

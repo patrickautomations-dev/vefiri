@@ -11,7 +11,7 @@
 >
     <span class="relative flex size-14 items-center justify-center overflow-hidden rounded-full bg-surface ring-1 ring-black/5 transition group-hover:-translate-y-0.5 group-hover:ring-2 group-hover:ring-brand-400 sm:size-16">
         <img
-            src="{{ asset($image) }}"
+            src="{{ str_starts_with($image, 'http') ? $image : asset($image) }}"
             alt=""
             width="128"
             height="128"

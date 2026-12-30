@@ -71,7 +71,7 @@
         <x-cart.item :item="[
             'id' => '',
             'title' => '',
-            'image' => 'images/products/headphones.webp',
+            'image' => 'images/product-placeholder.svg',
             'price' => 0,
             'quantity' => 1,
             'store' => '',
