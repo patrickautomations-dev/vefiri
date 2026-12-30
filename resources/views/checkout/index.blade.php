@@ -102,14 +102,15 @@
                             </div>
 
                             <div>
-                                <label for="checkout-phone" class="text-2xs font-semibold text-ink-soft">Phone number <span class="font-normal text-muted">(optional)</span></label>
+                                <label for="checkout-phone" class="text-2xs font-semibold text-ink-soft">Phone number</label>
                                 <input
                                     id="checkout-phone"
                                     name="customer_phone"
                                     type="tel"
+                                    required
                                     autocomplete="tel"
                                     inputmode="tel"
-                                    value="{{ old('customer_phone') }}"
+                                    value="{{ old('customer_phone', auth()->user()->phone) }}"
                                     placeholder="080 1234 5678"
                                     class="mt-1 h-10 w-full rounded-xl border border-line bg-white px-3 text-xs font-medium text-ink outline-none transition placeholder:text-muted focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10"
                                 >

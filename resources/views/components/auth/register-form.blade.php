@@ -12,6 +12,7 @@
     $loginUrl ??= route('login');
     $nameError = $errors->first('name');
     $emailError = $errors->first('email');
+    $phoneError = $errors->first('phone');
     $passwordError = $errors->first('password');
 @endphp
 
@@ -52,6 +53,23 @@
             class="h-11 w-full rounded-xl border border-line bg-white px-3.5 text-sm text-ink outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10"
         >
         <p data-auth-error="email" @class(['mt-1.5 text-xs text-brand-700', 'hidden' => ! $emailError])>{{ $emailError }}</p>
+    </div>
+
+    <div>
+        <label for="{{ $prefix }}-phone" class="mb-1.5 block text-xs font-semibold text-ink">Phone number</label>
+        <input
+            id="{{ $prefix }}-phone"
+            type="tel"
+            name="phone"
+            value="{{ old('phone') }}"
+            autocomplete="tel"
+            inputmode="tel"
+            placeholder="080 1234 5678"
+            required
+            aria-invalid="{{ $phoneError ? 'true' : 'false' }}"
+            class="h-11 w-full rounded-xl border border-line bg-white px-3.5 text-sm text-ink outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10"
+        >
+        <p data-auth-error="phone" @class(['mt-1.5 text-xs text-brand-700', 'hidden' => ! $phoneError])>{{ $phoneError }}</p>
     </div>
 
     <div class="grid gap-4 sm:grid-cols-2">

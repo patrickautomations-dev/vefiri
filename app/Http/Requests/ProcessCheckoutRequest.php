@@ -34,7 +34,7 @@ class ProcessCheckoutRequest extends FormRequest
             'coupon_code' => ['nullable', 'string', 'max:50'],
             'customer_name' => ['nullable', 'string', 'max:120'],
             'customer_email' => ['nullable', 'string', 'email', 'max:255'],
-            'customer_phone' => ['nullable', 'string', 'max:32'],
+            'customer_phone' => ['required', 'string', 'max:20', 'regex:/^[0-9+()\-\s]{7,20}$/'],
             'delivery_address' => ['required', 'string', 'max:255'],
             'delivery_address_line_2' => ['nullable', 'string', 'max:255'],
             'delivery_city' => ['required', 'string', 'max:120'],

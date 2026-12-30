@@ -44,6 +44,7 @@ class CheckoutTest extends TestCase
         $user = User::factory()->create([
             'name' => 'Ada Obi',
             'email' => 'ada@example.com',
+            'phone' => '08012345678',
         ]);
         $product = $this->createVendorProduct(10_000);
         $cart = Cart::factory()->for($user)->create();
@@ -62,6 +63,8 @@ class CheckoutTest extends TestCase
             ->assertSeeText('Tax (7.5%)')
             ->assertSeeText('21,500')
             ->assertSeeText('ada@example.com')
+            ->assertSee('value="08012345678"', false)
+            ->assertSee('<label for="checkout-phone" class="text-2xs font-semibold text-ink-soft">Phone number</label>', false)
             ->assertSeeText('Delivery address')
             ->assertSee('name="delivery_address"', false)
             ->assertSee('name="delivery_city"', false)
@@ -69,6 +72,24 @@ class CheckoutTest extends TestCase
             ->assertSee('data-checkout-form', false)
             ->assertSee('data-idempotency-key', false)
             ->assertSee('data-checkout-items', false);
+    }
+
+    public function test_checkout_requires_a_phone_number(): void
+    {
+        $user = User::factory()->create(['phone' => '08099998888']);
+        $product = $this->createVendorProduct(5_000);
+        $payload = $this->checkoutPayload([
+            ['product_id' => $product->catalogKey(), 'quantity' => 1],
+        ]);
+        unset($payload['customer_phone']);
+
+        $this->actingAs($user)
+            ->withHeader('X-Idempotency-Key', 'checkout-user-phone')
+            ->postJson(route('checkout.store'), $payload)
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('customer_phone');
+
+        $this->assertDatabaseCount('orders', 0);
     }
 
     public function test_the_cart_drawer_links_to_checkout(): void
@@ -169,10 +190,12 @@ class CheckoutTest extends TestCase
         CartItem::factory()->for($cart)->create(['product_key' => 'headphones']);
         CartItem::factory()->for($cart)->create(['product_key' => 'chair']);
 
-        $this->actingAs($user)
+        $response = $this->actingAs($user)
             ->get(route('checkout.callback', ['reference' => 'VEF_CALLBACK_CONFIRMED']))
             ->assertOk()
             ->assertSeeText('Payment confirmed');
+
+        $this->assertAuthenticated();
 
         $order->refresh();
 

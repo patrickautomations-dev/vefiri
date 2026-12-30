@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class AuthTest extends TestCase
@@ -19,7 +20,9 @@ class AuthTest extends TestCase
 
         $this->get(route('register'))
             ->assertOk()
-            ->assertSeeText('Create your account');
+            ->assertSeeText('Create your account')
+            ->assertSeeText('Phone number')
+            ->assertSee('name="phone"', false);
 
         $this->get(route('register', ['type' => 'vendor']))
             ->assertOk()
@@ -31,6 +34,7 @@ class AuthTest extends TestCase
         $response = $this->postJson(route('register.store'), [
             'name' => 'Ada Okafor',
             'email' => 'ada@example.com',
+            'phone' => '08012345678',
             'password' => 'password123',
             'password_confirmation' => 'password123',
         ]);
@@ -42,7 +46,50 @@ class AuthTest extends TestCase
         $this->assertDatabaseHas('users', [
             'name' => 'Ada Okafor',
             'email' => 'ada@example.com',
+            'phone' => '08012345678',
         ]);
+    }
+
+    public function test_phone_number_is_required_during_registration(): void
+    {
+        $this->postJson(route('register.store'), [
+            'name' => 'Ada Okafor',
+            'email' => 'ada@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('phone');
+
+        $this->assertGuest();
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function invalidPhoneNumbers(): array
+    {
+        return [
+            'letters' => ['not-a-phone'],
+            'too short' => ['12345'],
+            'symbols' => ['08012@#$678'],
+        ];
+    }
+
+    #[DataProvider('invalidPhoneNumbers')]
+    public function test_invalid_phone_numbers_are_rejected_during_registration(string $phone): void
+    {
+        $this->postJson(route('register.store'), [
+            'name' => 'Ada Okafor',
+            'email' => 'ada@example.com',
+            'phone' => $phone,
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('phone');
+
+        $this->assertDatabaseCount('users', 0);
     }
 
     public function test_a_user_can_sign_in(): void

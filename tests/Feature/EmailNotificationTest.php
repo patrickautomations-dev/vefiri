@@ -28,6 +28,7 @@ class EmailNotificationTest extends TestCase
         $this->postJson(route('register.store'), [
             'name' => 'Ada Okafor',
             'email' => 'ada@example.com',
+            'phone' => '08012345678',
             'password' => 'password123',
             'password_confirmation' => 'password123',
         ])->assertOk();

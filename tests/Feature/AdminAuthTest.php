@@ -182,6 +182,7 @@ class AdminAuthTest extends TestCase
         return [
             'name' => 'Vefiri Owner',
             'email' => 'owner@example.com',
+            'phone' => '08012345678',
             'password' => 'password123',
             'password_confirmation' => 'password123',
         ];

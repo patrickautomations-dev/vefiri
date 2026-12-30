@@ -146,7 +146,7 @@ class CheckoutController extends Controller
                     'user_id' => $user->getKey(),
                     'customer_name' => $data['customer_name'] ?? $user->name,
                     'customer_email' => $data['customer_email'] ?? $user->email,
-                    'customer_phone' => $data['customer_phone'] ?? null,
+                    'customer_phone' => $data['customer_phone'] ?? $user->phone,
                     'delivery_address' => $data['delivery_address'],
                     'delivery_address_line_2' => $data['delivery_address_line_2'] ?? null,
                     'delivery_city' => $data['delivery_city'],
