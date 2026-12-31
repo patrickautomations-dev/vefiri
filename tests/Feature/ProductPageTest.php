@@ -66,6 +66,41 @@ class ProductPageTest extends TestCase
         $response->assertDontSee('More products for sale');
     }
 
+    public function test_product_page_shows_main_price_and_slashed_compare_price(): void
+    {
+        $product = Product::factory()->create([
+            'slug' => 'discounted-bag',
+            'category' => "Women's Fashion",
+            'price' => 45000,
+            'compare_price' => 60000,
+        ]);
+
+        $response = $this->get(route('products.show', $product->catalogKey()));
+
+        $response->assertOk()
+            ->assertSee('&#8358;</span>45,000', false)
+            ->assertSee('Was', true)
+            ->assertSee('text-muted line-through', false)
+            ->assertSee('&#8358;60,000', false)
+            ->assertSeeText('-25%');
+    }
+
+    public function test_product_page_hides_slashed_price_when_no_compare_price_is_set(): void
+    {
+        $product = Product::factory()->create([
+            'slug' => 'regular-bag',
+            'category' => "Women's Fashion",
+            'price' => 45000,
+            'compare_price' => null,
+        ]);
+
+        $response = $this->get(route('products.show', $product->catalogKey()));
+
+        $response->assertOk()
+            ->assertSee('&#8358;</span>45,000', false)
+            ->assertDontSee('line-through', false);
+    }
+
     public function test_unknown_product_returns_not_found(): void
     {
         $this->get(route('products.show', 'missing-product'))->assertNotFound();

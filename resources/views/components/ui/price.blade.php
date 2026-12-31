@@ -15,10 +15,14 @@
     </span>
 
     @if ($old && $old > $amount)
+        @if ($size === 'lg')
+            <span class="text-xs font-medium text-muted">Was</span>
+        @endif
         <span @class([
             'text-muted line-through',
-            'text-[10px]' => $size === 'sm',
-            'text-xs' => $size !== 'sm',
+            'text-[10px] font-medium' => $size === 'sm',
+            'text-xs font-medium' => $size === 'md',
+            'text-sm font-semibold' => $size === 'lg',
         ])>
             &#8358;{{ number_format($old) }}
         </span>
