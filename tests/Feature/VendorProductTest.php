@@ -94,7 +94,7 @@ class VendorProductTest extends TestCase
             ->assertSeeText('Handwoven Leather Tote')
             ->assertSee('&#8358;</span>45,000', false)
             ->assertSee('text-muted line-through', false)
-            ->assertSee('&#8358;</span>60,000', false)
+            ->assertSee('&#8358;60,000', false)
             ->assertSeeText('-25%')
             ->assertSeeText($vendor->store_name)
             ->assertSeeText('Verified vendor');
